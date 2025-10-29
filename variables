@@ -1,0 +1,14 @@
+variable "infra_values" {
+    type = object({
+      vpc_name = string
+      vpc_cidr = string
+      subnet_info = object({
+        sub_cidr = list(string)
+        sub_az = list(string)
+        sub_name = list(string)
+      })
+      route_table_name = string
+      internet_gateway = string
+    })
+}
+
