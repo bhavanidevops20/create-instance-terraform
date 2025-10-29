@@ -10,5 +10,16 @@ variable "infra_values" {
       route_table_name = string
       internet_gateway = string
     })
-}
 
+default={
+   vpc_name="my vpc"
+   vpc_cidr="10.0.0.0/16"
+   subnet_info={
+   sub_cidr=["10.0.1.0/24","10.0.2.0/24","10.0.3.0/24"]
+   sub_az=["ap-south-1a","ap-south-1b","ap-south-1c"]
+   sub_name=["subnet1","subnet2","subnet3"]
+}
+ route_table_name = "my route table"
+      internet_gateway =" my igw"
+}
+}
