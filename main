@@ -1,0 +1,89 @@
+resource "aws_vpc" "code_vpc" {
+    cidr_block = var.infra_values.vpc_cidr
+    tags = {
+      Name = var.infra_values.vpc_name
+    } 
+}
+
+resource "aws_subnet" "code_subnets" {
+    vpc_id = aws_vpc.code_vpc.id
+    count = length(var.infra_values.subnet_info.sub_cidr)
+    cidr_block = var.infra_values.subnet_info.sub_cidr[count.index]
+    availability_zone = var.infra_values.subnet_info.sub_az[count.index]
+    tags = {
+      Name = var.infra_values.subnet_info.sub_name[count.index]
+    }
+}
+
+resource "aws_internet_gateway" "code_igw" {
+    vpc_id = aws_vpc.code_vpc.id
+    tags = {
+      Name = var.infra_values.internet_gateway
+    }
+  
+}
+
+resource "aws_route_table" "route" {
+    vpc_id = aws_vpc.code_vpc.id
+
+    route {
+        cidr_block = "0.0.0.0/0" #all public ip's
+        gateway_id = aws_internet_gateway.code_igw.id
+    }
+    tags = {
+      Name = var.infra_values.route_table_name
+    }
+}
+resource "aws_route_table_association" "code_rt_assoc" {
+    count = length(var.infra_values.subnet_info.sub_cidr)
+    subnet_id = aws_subnet.code_subnets[count.index].id
+    route_table_id = aws_route_table.route.id
+   
+ }
+
+resource "aws_security_group" "code_sg" {
+    vpc_id = aws_vpc.code_vpc.id
+    description = "allowing HTTP and SSH ports"
+    ingress {
+        to_port = 22
+        from_port = 22
+        cidr_blocks = ["0.0.0.0/0"] # allowing all public ip's
+        protocol = "tcp"
+    }
+
+    ingress {
+        to_port = 80
+        from_port = 80
+        cidr_blocks = ["0.0.0.0/0"] # allowing all public ip's
+        protocol = "tcp"
+    }
+
+    egress {
+        from_port = 0
+        to_port = 0
+        cidr_blocks = ["0.0.0.0/0"] # allow all public ip's
+        protocol = "-1" # to allow all port ranges
+    }
+    tags = {
+      Name = "new_sg_rule"
+    }
+
+}
+
+resource "aws_instance" "r_ec2" {
+    ami = "ami-02d26659fd82cf299"
+    instance_type = "t3.micro"
+    key_name = "amazon_key"
+    vpc_security_group_ids = [aws_security_group.code_sg.id]
+    subnet_id = aws_subnet.code_subnets[0].id
+    tags = {
+        Name = "my_own_server"
+    }
+
+  
+}
+
+
+
+
+
